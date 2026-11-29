@@ -40,5 +40,9 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# Print verification & order emails cleanly to VS Code terminal in development
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Send real SMTP emails in local dev when Brevo/SMTP credentials are set in backend/.env;
+# otherwise fall back to printing emails cleanly in the VS Code terminal.
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and not EMAIL_FORCE_CONSOLE:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

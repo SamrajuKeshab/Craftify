@@ -146,7 +146,25 @@ SIMPLE_JWT = {
 
 # Week 3 Auth Security & Cookie Settings
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@craftify.in")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Craftify <noreply@craftify.in>")
+
+# Transactional SMTP Email Delivery (Brevo Free SMTP, Gmail App Password, or Resend)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com").strip()
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() in ("1", "true", "yes")
+EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").strip().lower() in ("1", "true", "yes")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
+EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "15"))
+EMAIL_FORCE_CONSOLE = os.getenv("EMAIL_FORCE_CONSOLE", "False").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+)
+EMAIL_NOTIFICATIONS_ENABLED = os.getenv(
+    "EMAIL_NOTIFICATIONS_ENABLED", "True"
+).strip().lower() in ("1", "true", "yes")
+
 AUTH_REFRESH_COOKIE_NAME = "craftify_refresh"
 AUTH_REFRESH_COOKIE_SAMESITE = os.getenv("AUTH_REFRESH_COOKIE_SAMESITE", "Lax")
 AUTH_LOCKOUT_THRESHOLD = 5

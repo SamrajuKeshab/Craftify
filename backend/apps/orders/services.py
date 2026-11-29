@@ -519,6 +519,7 @@ def create_checkout_order(
             },
             request=request,
         )
+        _notify_order_confirmed(order, payment_label="Cash on Delivery")
     else:
         amount_paise = int((total_amount * Decimal("100")).to_integral_value())
         razorpay_payload = create_razorpay_order(
@@ -554,6 +555,56 @@ def create_checkout_order(
         .get(pk=order.pk)
     )
     return order, razorpay_payload
+
+
+def _notify_order_confirmed(order: Order, *, payment_label: str) -> None:
+    """Create buyer + per-studio order confirmation notifications (and post-commit emails)."""
+    from apps.notifications.models import Notification
+    from apps.notifications.services import create_notification
+
+    suborders = list(order.suborders.select_related("seller__user").all())
+    studio_count = len(suborders)
+    studio_phrase = (
+        "1 artisan studio" if studio_count == 1 else f"{studio_count} artisan studios"
+    )
+
+    create_notification(
+        recipient=order.buyer,
+        category=Notification.Category.ORDER,
+        title=f"Order {order.order_number} confirmed",
+        message=(
+            f"Thank you for shopping handmade on Craftify! Your {payment_label} order "
+            f"{order.order_number} totaling ₹{order.total_amount:,.2f} has been confirmed "
+            f"and routed to {studio_phrase} for preparation."
+        ),
+        action_url="/buyer/dashboard",
+        metadata={
+            "order_number": order.order_number,
+            "total_amount": str(order.total_amount),
+            "payment_method": order.payment_method,
+        },
+    )
+
+    for suborder in suborders:
+        seller_user = getattr(suborder.seller, "user", None)
+        if seller_user is None:
+            continue
+        create_notification(
+            recipient=seller_user,
+            category=Notification.Category.ORDER,
+            title=f"New Craftify order {suborder.suborder_number}",
+            message=(
+                f"You received a confirmed {payment_label} order ({suborder.suborder_number}) "
+                f"for ₹{suborder.subtotal_amount:,.2f} (net studio share ₹{suborder.net_seller_amount:,.2f}). "
+                f"Open your Seller Studio to pack and dispatch the crafts."
+            ),
+            action_url="/seller/dashboard",
+            metadata={
+                "order_number": order.order_number,
+                "suborder_number": suborder.suborder_number,
+                "subtotal_amount": str(suborder.subtotal_amount),
+            },
+        )
 
 
 @transaction.atomic
@@ -629,6 +680,7 @@ def finalize_razorpay_payment_capture(
         },
         request=request,
     )
+    _notify_order_confirmed(order, payment_label="Razorpay prepaid")
 
     return (
         Order.objects.prefetch_related("suborders__items", "payments")

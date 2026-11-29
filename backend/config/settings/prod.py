@@ -88,16 +88,9 @@ REST_FRAMEWORK = {
     ),
 }
 
-# Production SMTP Email Delivery (Gmail App Password, Brevo, or Resend)
-EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com").strip()
-EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() in ("1", "true", "yes")
-EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").strip().lower() in ("1", "true", "yes")
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
-EMAIL_TIMEOUT = 15
-
-if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+# Production SMTP Email Delivery (Brevo Free SMTP, Gmail App Password, or Resend)
+# SMTP host/port/TLS/credentials are parsed in config/settings/base.py.
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and not EMAIL_FORCE_CONSOLE:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

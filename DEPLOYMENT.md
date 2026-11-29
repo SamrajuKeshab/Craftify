@@ -111,16 +111,29 @@ Now that Render provides a real HTTPS endpoint, activate the Razorpay webhook:
 
 ---
 
-## Step 5: Configure Production SMTP Email
+## Step 5: Configure Live SMTP Email (Brevo Free Tier — Local Dev & Production)
 
-Choose any of the three supported SMTP providers and set the 5 `EMAIL_*` variables in Render:
+Craftify automatically switches from terminal logs to live SMTP whenever `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` are configured in `backend/.env` (local VS Code) or Render Environment Variables (production). This delivers **account verification, password resets, order confirmations (Buyer & Seller), shipping/delivery updates, return updates, and seller payout notifications**.
 
-- **Gmail (App Password)**:
-  - Enable 2-Step Verification on your Google account → generate a 16-character **App Password**.
+- **Brevo (Recommended Free Tier — 300 emails/day, no credit card)**:
+  1. Sign up free at [brevo.com](https://www.brevo.com/).
+  2. Go to **Senders, Domains & Dedicated IPs → Senders → Add a sender** and verify the sender email you want emails to come from (e.g. your Gmail address). *Important: Brevo rejects unverified sender domains like `noreply@craftify.in` unless you own and verify that domain.*
+  3. Go to **SMTP & API → SMTP** and click **Generate a new SMTP key**.
+  4. Copy these variables into `backend/.env` (local) and Render Environment (production):
+     - `EMAIL_HOST=smtp-relay.brevo.com`
+     - `EMAIL_PORT=587`
+     - `EMAIL_USE_TLS=True`
+     - `EMAIL_HOST_USER=<your Brevo SMTP Login>` *(shown on the SMTP tab, e.g. `98a1b2001@smtp-brevo.com`)*
+     - `EMAIL_HOST_PASSWORD=<your generated Brevo SMTP Key>` *(not your Brevo account password)*
+     - `DEFAULT_FROM_EMAIL=Craftify <your-verified-sender@gmail.com>`
+  5. Test delivery immediately from `backend/`:
+     ```bash
+     python manage.py send_test_email your@email.com
+     ```
+- **Alternative — Gmail (App Password)**:
+  - Enable 2-Step Verification → generate a 16-character **App Password**.
   - `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER=you@gmail.com`, `EMAIL_HOST_PASSWORD=<16-char-app-password>`, `DEFAULT_FROM_EMAIL=Craftify <you@gmail.com>`.
-- **Brevo (Free Tier — 300 emails/day)**:
-  - `EMAIL_HOST=smtp-relay.brevo.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER=<brevo-smtp-login>`, `EMAIL_HOST_PASSWORD=<brevo-smtp-key>`.
-- **Resend**:
+- **Alternative — Resend**:
   - `EMAIL_HOST=smtp.resend.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER=resend`, `EMAIL_HOST_PASSWORD=<re_api_key>`.
 
 ---
