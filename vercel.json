@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://craftify-api.onrender.com/api/:path*"
+      "destination": "https://craftify-api-x5q0.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
